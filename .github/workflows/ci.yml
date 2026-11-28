@@ -1,0 +1,33 @@
+name: dbt CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dbt
+        run: pip install -r requirements.txt
+
+      - name: Generate seed data
+        run: python scripts/generate_data.py
+
+      - name: Check the project compiles
+        run: dbt parse --profiles-dir .
+
+      # seeds + models + all data tests, in dependency order
+      - name: Build and test (full load)
+        run: dbt build --profiles-dir . --full-refresh
+
+      # second run checks the incremental logic adds no duplicates
+      - name: Build and test (incremental re-run)
+        run: dbt build --profiles-dir .
