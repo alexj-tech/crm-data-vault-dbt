@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: stg_accounts
+    description: Cleaned account extract from SAP C4C with hash key and hash diff.
+    columns:
+      - name: account_hk
+        data_tests: [not_null]
+      - name: account_id
+        data_tests: [not_null]
+      - name: country_code
+        description: Upper-cased ISO country code.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['IE', 'DE', 'NL', 'FR', 'GB', 'US', 'CA', 'IN', 'SG', 'AU', 'BR', 'MX']
+
+  - name: stg_products
+    description: Cleaned product catalogue from SAP CPQ.
+    columns:
+      - name: product_hk
+        data_tests: [not_null]
+      - name: list_price
+        data_tests: [not_null]
+
+  - name: stg_quotes
+    description: Cleaned quote headers from SAP CPQ.
+    columns:
+      - name: quote_hk
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Draft', 'Submitted', 'Approved', 'Won', 'Lost']
+
+  - name: stg_quote_lines
+    description: Cleaned quote lines from SAP CPQ.
+    columns:
+      - name: quote_line_hk
+        data_tests: [not_null]
+      - name: quantity
+        data_tests: [not_null]

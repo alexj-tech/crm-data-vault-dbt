@@ -1,0 +1,96 @@
+version: 2
+
+models:
+  # ---------- Hubs ----------
+  - name: hub_account
+    description: One row per unique account business key.
+    columns:
+      - name: account_hk
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests: [unique, not_null]
+
+  - name: hub_product
+    description: One row per unique product business key.
+    columns:
+      - name: product_hk
+        data_tests: [unique, not_null]
+
+  - name: hub_quote
+    description: One row per unique quote business key.
+    columns:
+      - name: quote_hk
+        data_tests: [unique, not_null]
+
+  # ---------- Links ----------
+  - name: link_quote_account
+    description: Relationship between a quote and its account.
+    columns:
+      - name: quote_account_hk
+        data_tests: [unique, not_null]
+      - name: quote_hk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('hub_quote')
+                field: quote_hk
+      - name: account_hk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('hub_account')
+                field: account_hk
+
+  - name: link_quote_line
+    description: Quote line linking a quote to a product (line_number is the dependent child key).
+    columns:
+      - name: quote_line_hk
+        data_tests: [unique, not_null]
+      - name: quote_hk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('hub_quote')
+                field: quote_hk
+      - name: product_hk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('hub_product')
+                field: product_hk
+
+  # ---------- Satellites ----------
+  - name: sat_account_details
+    description: Account attributes with full change history.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            columns: ['account_hk', 'load_ts']
+    columns:
+      - name: account_hk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('hub_account')
+                field: account_hk
+
+  - name: sat_product_details
+    description: Product attributes (incl. list price) with change history.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            columns: ['product_hk', 'load_ts']
+
+  - name: sat_quote_details
+    description: Quote status history.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            columns: ['quote_hk', 'load_ts']
+
+  - name: sat_quote_line_details
+    description: Quantity, price and discount per quote line.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            columns: ['quote_line_hk', 'load_ts']

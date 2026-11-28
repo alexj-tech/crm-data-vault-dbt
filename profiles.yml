@@ -1,0 +1,20 @@
+# Local DuckDB profile, so the project runs with no cloud account.
+# A Snowflake target is included as an example; fill in env vars to use it.
+crm_data_vault:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: crm_vault.duckdb
+      threads: 4
+
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', '') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', '') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD', '') }}"
+      role: TRANSFORMER
+      warehouse: COMPUTE_WH
+      database: CRM_VAULT
+      schema: DBT
+      threads: 4

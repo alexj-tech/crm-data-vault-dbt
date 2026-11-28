@@ -1,0 +1,11 @@
+target/
+dbt_packages/
+logs/
+*.duckdb
+*.duckdb.wal
+.user.yml
+.venv/
+venv/
+__pycache__/
+.env
+seeds/*.csv

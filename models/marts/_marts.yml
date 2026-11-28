@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: dim_account
+    description: Current attributes for each account.
+    columns:
+      - name: account_hk
+        data_tests: [unique, not_null]
+
+  - name: dim_account_history
+    description: SCD Type 2 view of accounts (valid_from / valid_to / is_current).
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            columns: ['account_id', 'valid_from']
+
+  - name: dim_product
+    description: Current product catalogue with latest list price.
+    columns:
+      - name: product_hk
+        data_tests: [unique, not_null]
+
+  - name: fct_quote_lines
+    description: One row per quote line with amounts and current quote status.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            columns: ['quote_id', 'line_number']
+    columns:
+      - name: net_amount
+        data_tests: [not_null]
+      - name: account_hk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_hk
+
+  - name: mart_monthly_won_revenue
+    description: Monthly won revenue and win rate by region and product category.

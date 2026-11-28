@@ -1,0 +1,39 @@
+name: crm_data_vault
+version: "1.0.0"
+config-version: 2
+profile: crm_data_vault
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  record_source_crm: "SAP_C4C"   # name of the source system, stored on every row
+  record_source_cpq: "SAP_CPQ"
+
+seeds:
+  crm_data_vault:
+    +schema: raw
+    raw_accounts:
+      +column_types: {extracted_at: timestamp}
+    raw_products:
+      +column_types: {list_price: "decimal(12,2)", extracted_at: timestamp}
+    raw_quotes:
+      +column_types: {created_date: date, extracted_at: timestamp}
+    raw_quote_lines:
+      +column_types: {unit_price: "decimal(12,2)", discount_pct: "decimal(5,2)", extracted_at: timestamp}
+
+models:
+  crm_data_vault:
+    staging:
+      +schema: staging
+      +materialized: view
+    raw_vault:
+      +schema: raw_vault
+      +materialized: incremental
+    marts:
+      +schema: marts
+      +materialized: table
